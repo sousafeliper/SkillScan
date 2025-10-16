@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Detalhes da Análise de {{ analysis_data.candidate_name }}{% endblock %}
+
+{% block content %}
+<main class="container-fluid mt-4">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Análise de: {{ analysis_data.candidate_name }}</h1>
+        <a href="{{ url_for('historico') }}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar para o Histórico</a>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-custom">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Resumo da Avaliação</h5>
+                    <span class="badge bg-primary p-2 fs-5">Nota Final: {{ "%.2f"|format(analysis_data.profile_score) }}</span>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Perfil GitHub:</strong>
+                            <a href="{{ analysis_data.github_profile_url }}" target="_blank">{{ analysis_data.github_profile_url }}</a>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Repositórios Analisados:</strong>
+                            <span class="badge bg-info">{{ analysis_data.repos_analisados }}</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <strong>Principais Linguagens:</strong><br>
+                        {% for lang in analysis_data.all_languages_found %}
+                            <span class="badge bg-secondary">{{ lang }}</span>
+                        {% else %}
+                            <span>Nenhuma linguagem registrada.</span>
+                        {% endfor %}
+                    </div>
+
+                    <hr>
+
+                    <h5 class="mt-4">Comentário Geral da IA:</h5>
+                    <p style="white-space: pre-wrap;">{{ analysis_data.overall_profile_comment }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}

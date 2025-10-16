@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="pt-br" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}SkillScan{% endblock %}</title>
+
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    {% block styles %}{% endblock %}
+</head>
+
+<body class="background">
+
+<div id="loading-overlay">
+    <div class="overlay-background"></div>
+    <div class="overlay-content">
+        <div class="spinner-border text-light" role="status">
+            <span class="visually-hidden">Carregando...</span>
+        </div>
+        <p id="loading-message" class="text-light mt-3">Analisando...</p>
+    </div>
+</div>
+
+<header>
+    <nav class="navbar navbar-expand-lg menu">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('primeira_analise') }}">
+                <img src="{{ url_for('static', filename='logohead.png') }}" alt="SkillScan Logo" class="logo-navbar">
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+
+                <ul class="navbar-nav nav-pills mx-auto">
+                    <li class="nav-item">
+                        <a class="btn {% if request.endpoint in ['primeira_analise', 'historico', 'resultado', 'historico_candidato', 'detalhe_analise'] %}active{% endif %}" href="{{ url_for('primeira_analise') }}">
+                            <i class="bi bi-search me-2"></i>Primeira Análise
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn {% if request.endpoint.startswith('monitoramento') %}active{% endif %}" href="{{ url_for('monitoramento') }}">
+                            <i class="bi bi-graph-up me-2"></i>Monitoramento
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn {% if request.endpoint in ['lista_desafios', 'detalhe_desafio'] %}active{% endif %}" href="{{ url_for('lista_desafios') }}">
+                            <i class="bi bi-check2-square me-2"></i>Avaliações
+                        </a>
+                    </li>
+                </ul>
+
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'profile' %}active{% endif %}" href="{{ url_for('profile') }}" title="Perfil" aria-label="Perfil">
+                            <i class="bi bi-person-circle fs-4"></i>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<main class="container mt-4 mb-5">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}
+    {% endblock %}
+</main>
+
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content modal-content-dark">
+      <div class="modal-header">
+        <h5 class="modal-title" id="confirmDeleteModalLabel"><i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>Ação Irreversível</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p id="modal-text">Você tem certeza que deseja excluir este item? Esta ação não poderá ser desfeita.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteButton">Sim, Excluir</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<footer class="rodape mt-auto">
+    <div class="container text-center">
+        <p><small>Site em período de testes. Todos os direitos reservados &copy; {{ current_year }} SkillScan</small></p>
+    </div>
+</footer>
+
+{# CORREÇÃO AQUI: Ordem e estrutura das tags script #}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script> <script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Seleciona TODOS os formulários que devem ativar o carregamento
+    const analysisForms = document.querySelectorAll('.form-analisar');
+    const loadingOverlay = document.getElementById('loading-overlay');
+    const loadingMessageElement = document.getElementById('loading-message');
+
+    if (analysisForms.length > 0 && loadingOverlay) { // Condição para garantir que os elementos existem
+        const loadingMessages = [
+          "Acessando perfil...",
+          "Analisando repositórios...",
+          "Avaliando os códigos...",
+          "Verificando contribuições...",
+          "Compilando informações...",
+          "Gerando insights...",
+          "Quase lá..."
+        ];
+        let messageInterval;
+
+        function startLoadingMessages() {
+          if (!loadingMessageElement) return;
+          let currentMessageIndex = 0;
+          loadingMessageElement.textContent = loadingMessages[currentMessageIndex];
+
+          messageInterval = setInterval(() => {
+            currentMessageIndex = (currentMessageIndex + 1) % loadingMessages.length;
+            loadingMessageElement.textContent = loadingMessages[currentMessageIndex];
+          }, 3500); // Muda a mensagem a cada 3.5 segundos
+        }
+
+        function stopLoadingMessages() {
+          clearInterval(messageInterval);
+        }
+
+        // Adiciona o evento de 'submit' para cada formulário de análise
+        analysisForms.forEach(form => {
+            form.addEventListener('submit', function(event) {
+                // Desativa o botão para evitar cliques duplos
+                const submitButton = form.querySelector('button[type="submit"]');
+                if(submitButton) {
+                    submitButton.disabled = true;
+                    submitButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Analisando...';
+                }
+                // Mostra a tela de carregamento
+                loadingOverlay.style.display = 'flex';
+                startLoadingMessages();
+            });
+        });
+
+        // Garante que a tela de carregamento suma se o usuário usar o botão "voltar" do navegador
+        window.addEventListener('pageshow', function(event) {
+            if (event.persisted) {
+                loadingOverlay.style.display = 'none';
+                stopLoadingMessages();
+                analysisForms.forEach(form => {
+                    const submitButton = form.querySelector('button[type="submit"]');
+                    if(submitButton && submitButton.disabled) {
+                        submitButton.disabled = false;
+                        // Restaura o texto original do botão (pode precisar de ajuste)
+                        // Note: Dependendo do texto original, pode ser necessário guardar o texto antes de modificar.
+                        // Por simplicidade, assumindo que seja o texto padrão ou você ajustará.
+                        submitButton.innerHTML = '<i class="fas fa-sync-alt me-1"></i> Analisar Novamente'; // Exemplo, ajuste conforme o botão.
+                    }
+                });
+            }
+        });
+    }
+
+
+    // Lógica do modal de confirmação - CRÍTICO PARA A FUNÇÃO DE EXCLUSÃO
+    const confirmDeleteModal = document.getElementById('confirmDeleteModal');
+    if (confirmDeleteModal) {
+        confirmDeleteModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget; // Botão que acionou o modal (o ícone de lixeira/x na tabela)
+            const confirmationMessage = button.getAttribute('data-confirmation-message');
+            const formToSubmit = button.closest('form'); // Encontra o formulário pai do botão de lixeira
+
+            const modalBody = confirmDeleteModal.querySelector('.modal-body p');
+            const confirmButton = confirmDeleteModal.querySelector('#confirmDeleteButton');
+
+            if (modalBody && confirmationMessage) {
+                modalBody.textContent = confirmationMessage; // Insere a mensagem de confirmação
+            }
+
+            if (confirmButton && formToSubmit) {
+                // Ao clicar no botão de "Sim, Excluir" dentro do modal, o formulário original será enviado.
+                confirmButton.onclick = function() {
+                    formToSubmit.submit();
+                };
+            }
+        });
+    }
+});
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

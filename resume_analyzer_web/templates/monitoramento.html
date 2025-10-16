@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Monitoramento de Equipe{% endblock %}
+
+{% block content %}
+<main class="container-fluid mt-4">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Monitoramento de Equipe</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="{{ url_for('cadastrar_funcionario') }}" class="btn">
+                <i class="bi bi-plus-circle-fill me-2"></i>Cadastrar Novo Funcionário
+            </a>
+        </div>
+    </div>
+
+    <div class="card card-custom">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-dark table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Nome do Funcionário</th>
+                            <th>Perfil</th>
+                            <th class="text-center">Última Nota</th>
+                            <th class="text-center">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if funcionarios %}
+                            {% for func in funcionarios %}
+                            <tr>
+                                <td class="fw-bold">{{ func.nome }}</td>
+                                <td><a href="{{ func.profile_url }}" target="_blank">{{ func.profile_url }}</a></td>
+                                <td class="text-center">
+                                    <span class="badge rounded-pill">{{ "%.2f"|format(func.nota_qualidade) }}</span>
+                                </td>
+                               <td class="text-center">
+                                    <form action="{{ url_for('analyze_profile_route') }}" method="post" class="d-inline form-analisar">
+                                        <input type="hidden" name="candidate_name" value="{{ func.nome }}">
+                                        <input type="hidden" name="github_input" value="{{ func.profile_url }}">
+                                        <input type="hidden" name="gemini_prompt" value="Analise o perfil GitHub e os detalhes do repositório fornecidos abaixo para um contexto de recrutamento.&#10;{repository_details}&#10;&#10;Forneça sua avaliação de forma OBJETIVA e CONCISA, ideal para um profissional de RH. Siga estritamente o formato abaixo:&#10;&#10;SCORE GERAL: [Pontuação de 0.0 a 10.0]&#10;&#10;RESUMO DA AVALIAÇÃO (1-2 frases):&#10;[Seu resumo conciso da adequação e nível do candidato com base no repositório]&#10;&#10;PONTOS FORTES OBSERVADOS (máximo 3-4 bullets, muito diretos):&#10;* [Ponto forte 1]&#10;* [Ponto forte 2]&#10;* ...&#10;&#10;PRINCIPAIS OPORTUNIDADES DE DESENVOLVimento (máximo 3-4 bullets, muito diretos):&#10;* [Oportunidade de desenvolvimento 1]&#10;* [Oportunidade de desenvolvimento 2]&#10;* ...&#10;&#10;JUSTIFICATIVA BREVE DO SCORE (1-2 frases conectando os pontos ao score):&#10;[Sua justificativa concisa para o score geral atribuído]">
+
+
+
+                                    {% if func.last_analysis_id %}
+                                    <a href="{{ url_for('resultado', analysis_id=func.last_analysis_id) }}" class="btn btn-sm ms-2">
+                                        <i class="fas fa-search me-1"></i>Ver Última Análise
+                                    </a>
+                                    {% endif %}
+
+                                    <a href="{{ url_for('monitoramento_historico_funcionario', funcionario_id=func.id) }}" class="btn btn-sm ms-2">
+                                        <i class="fas fa-history me-1"></i> Histórico
+                                    </a>
+
+                                    <form action="{{ url_for('delete_employee', employee_id=func.id) }}" method="POST" class="d-inline">
+                                        {# CORREÇÃO AQUI: type="button" para ativar o modal de confirmação #}
+                                        <button type="button" class="btn btn-danger btn-sm ms-2"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#confirmDeleteModal"
+                                                data-confirmation-message="Tem certeza que deseja excluir o funcionário? TODOS os seus dados associados serão perdidos permanentemente.">
+                                            <i class="bi bi-person-x-fill"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center py-5">Nenhum funcionário cadastrado ainda.</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {% if funcionarios %}
+        {% for func in funcionarios %}
+        <div class="modal fade" id="commentModal{{ func.id }}" tabindex="-1">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content modal-content-dark">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Análise IA para: {{ func.nome }}</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <pre style="white-space: pre-wrap; font-family: inherit; font-size: 1rem;">{{ func.comentario_ia }}</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% endif %}
+</main>
+{% endblock %}

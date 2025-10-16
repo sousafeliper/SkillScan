@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Relatório de Análise - {{ analysis_data.nome }}</title>
+    <style>
+        /* Estilos gerais para o corpo do PDF */
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            color: #333;
+            background-color: #fff;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 85%;
+            margin: 40px auto;
+        }
+
+        /* Cabeçalho com logo à esquerda e data à direita */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+
+        .header .brand-logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #000;
+        }
+
+        .header .generation-date {
+            font-size: 11px;
+            color: #555;
+            text-align: right;
+        }
+
+        /* Título principal do relatório */
+        .main-title {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 40px;
+        }
+
+        /* Seção de informações do candidato */
+        .info-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f9f9f9;
+            padding: 20px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        /* Seções de conteúdo */
+        .content-section {
+            margin-bottom: 25px;
+        }
+       .header .brand-logo img {
+            max-height: 40px;
+            max-width: 180px;
+            width: auto;
+            height: auto;
+        }
+        .content-section h2 {
+            font-size: 14px;
+            font-weight: bold;
+            color: #000;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+
+        .content-section p, .content-section .language-list {
+            line-height: 1.6;
+            white-space: pre-wrap; /* Mantém as quebras de linha do texto original */
+        }
+
+        /* Estilo específico para a lista de repositórios */
+        .repository-item {
+            margin-bottom: 8px;
+        }
+
+        /* Rodapé */
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #ccc;
+            font-size: 10px;
+            color: #777;
+        }
+
+        a {
+            color: #0056b3;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="brand-logo">
+                <img src="{{ url_for('static', filename='Validate+.png') }}" alt="Logo SkillScan" style="height: 40px; width: auto; max-width: 180px;">
+            </div>
+            <div class="generation-date">Gerado em {{ data_emissao }}</div>
+        </div>
+
+        <h1 class="main-title">Relatório de Análise de Perfil Técnico</h1>
+
+        <div class="info-section">
+            <div><strong>Nome:</strong> {{ analysis_data.nome }}</div>
+            <div><strong>Perfil:</strong> <a href="{{ analysis_data.profile_url }}">{{ analysis_data.username }}</a></div>
+            <div><strong>Nota:</strong> {{ "%.1f"|format(analysis_data.nota_qualidade) }}</div>
+        </div>
+
+        <div class="content-section">
+            <h2>Linguagens principais:</h2>
+            <p class="language-list">
+                {{ analysis_data.linguagens|join(', ') if analysis_data.linguagens else 'N/A' }}
+            </p>
+        </div>
+
+        <div class="content-section">
+            <h2>Comentário da Análise (IA):</h2>
+            <p>{{ analysis_data.comentario_ia }}</p>
+        </div>
+
+        <div class="footer">
+            SkillScan &copy; {{ current_year }}
+        </div>
+    </div>
+</body>
+</html>

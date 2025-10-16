@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}{{ desafio.titulo }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <a href="{{ url_for('lista_desafios') }}" class="btn btn-sm mb-3"><i class="fas fa-arrow-left me-2"></i> Voltar para todos os projetos</a>
+    <h2 class="titulos-pagina">{{ desafio.titulo }}</h2>
+
+    <div class="card card-custom mb-5">
+        <div class="card-header">
+            Proposta do Desafio
+        </div>
+        <div class="card-body">
+            <pre style="white-space: pre-wrap; font-family: inherit;">{{ desafio.proposta }}</pre>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="card card-custom p-4">
+                <h4 class="subtitulo-resultado">Avaliar Novo Candidato</h4>
+                <form method="POST" action="{{ url_for('detalhe_desafio', desafio_id=desafio.id) }}" class="form-analisar">
+                    <input type="hidden" name="proposta" value="{{ desafio.proposta }}">
+                    <div class="mb-3">
+                        <label for="nome_candidato" class="form-label">Nome do Candidato</label>
+                        <input type="text" class="form-control" name="nome_candidato" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="repo_url" class="form-label">URL do Repositório</label>
+                        <input type="url" class="form-control" name="repo_url" required>
+                    </div>
+                    <button type="submit" class="btn w-100">Analisar e Salvar Candidato</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <h4 class="subtitulo-resultado">Candidatos Avaliados</h4>
+            <div class="table-responsive">
+                <table class="table table-dark table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Candidato</th>
+                            <th>Repositório</th>
+                            <th class="text-center">Nota</th>
+                            <th class="text-center">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for submissao in submissoes %}
+                        <tr>
+                            <td>{{ submissao.nome_candidato }}</td>
+                            <td><a href="{{ submissao.repo_url }}" target="_blank">Link</a></td>
+                            <td class="text-center">
+                                {% if submissao.analises %}
+                                    <span class="badge rounded-pill">{{ "%.2f"|format(submissao.analises.nota_qualidade) }}</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Pendente</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                {% if submissao.analysis_id %}
+                                    <a href="{{ url_for('resultado', analysis_id=submissao.analysis_id) }}" class="btn btn-sm">Ver Análise</a>
+                                {% endif %}
+
+                                <form action="{{ url_for('delete_submission', submission_id=submissao.id) }}" method="POST" class="d-inline">
+                                    <button type="button" class="btn btn-outline-warning btn-sm ms-2"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#confirmDeleteModal"
+                                            data-confirmation-message="Tem certeza que deseja remover {{ submissao.nome_candidato|tojson }} deste desafio?">
+                                        <i class="bi bi-person-dash-fill"></i>
+                                    </button>
+                                </form>
+                                </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center py-4">Nenhum candidato avaliado para este desafio ainda.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

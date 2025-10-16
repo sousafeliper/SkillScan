@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Cadastrar Funcionário - SkillScan{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-7">
+            <div class="card p-4 card-resultado">
+                <h2 class="text-center mb-4 titulos-pagina">Cadastrar Novo Funcionário</h2>
+
+                <form action="{{ url_for('cadastrar_funcionario') }}" method="post" class="home-form-dark">
+                    <div class="mb-4">
+                        <label for="nome" class="form-label textinho fs-5">Nome Completo</label>
+                        <input type="text" class="form-control form-control-lg" id="nome" name="nome" value="{{ nome or '' }}" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="github_url" class="form-label textinho fs-5">URL do Perfil no GitHub</label>
+                        <input type="text" class="form-control form-control-lg" id="github_url" name="github_url" placeholder="https://github.com/nomedeusuario" value="{{ github_url or '' }}" required>
+                    </div>
+                    <div class="d-grid gap-2 mt-4">
+                         <button type="submit" class="btn botao-upload" style="margin-top: 0;">Salvar Funcionário</button>
+                         <a href="{{ url_for('monitoramento') }}" class="btn btn-outline-light">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

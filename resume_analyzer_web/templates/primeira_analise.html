@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+
+{% block title %}Primeira Análise - SkillScan{% endblock %}
+
+{% block styles %}
+<style>
+    /*
+      ==========================================================================
+      ESTILOS ESPECÍFICOS E CORRIGIDOS PARA A PÁGINA DE PRIMEIRA ANÁLISE
+      Estas regras foram criadas para funcionar com o seu arquivo style.css
+    */
+
+    /* Oculta o footer padrão para dar espaço ao layout de tela cheia */
+    footer.rodape {
+        display: none;
+    }
+
+    /* Container principal que organiza o layout na tela */
+    .full-screen-container {
+        height: calc(100vh - 70px);
+        min-height: 700px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        padding-top: 5vh;
+    }
+
+    .logo-principal {
+        max-width: 260px;
+        margin-bottom: 2rem;
+    }
+
+    /* Define uma altura padrão fina para os campos, garantindo consistência */
+    .altura-fina {
+        height: 50px !important;
+    }
+
+    /* --- REGRAS NOVAS E DEFINITIVAS PARA OS BOTÕES DE PLATAFORMA --- */
+
+    /* Container para aplicar os estilos de forma isolada */
+    .platform-selector .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 30px; /* Usa o mesmo radius dos seus inputs */
+    }
+
+    /* ESTADO NÃO SELECIONADO */
+    .platform-selector .btn-check:not(:checked) + .btn {
+        background-color: transparent !important;
+        /* Usa a cor da sua variável --botoes para a borda */
+        border: 2px solid var(--botoes) !important;
+        color: var(--texto-claro) !important;
+        transition: all 0.2s ease-in-out;
+    }
+
+    /* EFEITO HOVER (mouse em cima) no botão NÃO SELECIONADO */
+    .platform-selector .btn-check:not(:checked) + .btn:hover {
+        background-color: rgba(98, 32, 134, 0.2) !important; /* Brilho roxo sutil */
+        border-color: var(--botoes) !important;
+    }
+
+    /* ESTADO SELECIONADO (aqui está a mágica) */
+    .platform-selector .btn-check:checked + .btn {
+        background-color: var(--botoes) !important; /* Usa a cor exata do seu site */
+        border-color: var(--botoes) !important;
+        color: var(--texto-claro) !important;
+    }
+
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="full-screen-container">
+<div class="container text-center pt-3 pb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a href="{{ url_for('historico') }}" class="btn btn-outline-light">
+            <i class="fas fa-history me-2"></i>Ver Histórico
+        </a>
+    </div>
+    <div class="text-center">
+        <img src="{{ url_for('static', filename='logoCorInvertida.png') }}" alt="SkillScan Logo" class="logo-principal img-fluid">
+    </div>
+
+    <form id="form-analisar" action="{{ url_for('analyze_profile_route') }}" method="post" enctype="multipart/form-data" class="home-form-dark form-analisar w-100">
+
+        <div class="row justify-content-center">
+            <div class="col-lg-7 col-md-9">
+                <div class="mb-3">
+                    <label for="candidate_name" class="form-label textinho">Nome do Candidato</label>
+                    <input type="text" class="form-control form-control-lg altura-fina" id="candidate_name" name="candidate_name" placeholder="Digite o nome do candidato" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label textinho">Plataforma de Desenvolvimento</label>
+                    <div class="btn-group w-100 platform-selector" role="group" aria-label="Seleção de plataforma">
+                        <input type="radio" class="btn-check" name="platform" id="platform_github" value="github" autocomplete="off" checked>
+                        <label class="btn altura-fina" for="platform_github">
+                            <i class="fab fa-github me-2"></i> GitHub
+                        </label>
+                        <input type="radio" class="btn-check" name="platform" id="platform_gitlab" value="gitlab" autocomplete="off">
+                        <label class="btn altura-fina" for="platform_gitlab">
+                            <i class="fab fa-gitlab me-2"></i> GitLab
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row justify-content-center mt-2">
+            <div class="col-lg-10 col-md-9">
+                <div class="row align-items-stretch g-3">
+                    <div class="col">
+                         <label for="username" id="username_label" class="form-label textinho">Usuário da Plataforma (GitHub)</label>
+                        <input type="text" class="form-control form-control-lg altura-fina" id="username" name="username" placeholder="Usuário ou link do perfil">
+                    </div>
+                    <div class="col-auto d-flex align-items-end">
+                        <p class="textinho fw-bold m-0 pb-2">OU</p>
+                    </div>
+                    <div class="col">
+                        <label for="pdf_file" class="form-label textinho">Envie o Currículo em PDF</label>
+                        <input type="file" class="form-control form-control-lg altura-fina" id="pdf_file" name="pdf_file" accept="application/pdf">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <input type="hidden" id="gemini_prompt" name="gemini_prompt" value="Analise o perfil GitHub e os detalhes do repositório fornecidos abaixo para um contexto de recrutamento.&#10;{repository_details}&#10;&#10;Forneça sua avaliação de forma OBJETIVA e CONCISA, ideal para um profissional de RH. Siga estritamente o formato abaixo:&#10;&#10;SCORE GERAL: [Pontuação de 0.0 a 10.0]&#10;&#10;RESUMO DA AVALIAÇÃO (1-2 frases):&#10;[Seu resumo conciso da adequação e nível do candidato com base no repositório]&#10;&#10;PONTOS FORTES OBSERVADOS (máximo 3-4 bullets, muito diretos):&#10;* [Ponto forte 1]&#10;* [Ponto forte 2]&#10;* ...&#10;&#10;PRINCIPAIS OPORTUNIDADES DE DESENVOLVimento (máximo 3-4 bullets, muito diretos):&#10;* [Oportunidade de desenvolvimento 1]&#10;* [Oportunidade de desenvolvimento 2]&#10;* ...&#10;&#10;JUSTIFICATIVA BREVE DO SCORE (1-2 frases conectando os pontos ao score):&#10;[Sua justificativa concisa para o score geral atribuído]">
+
+    </form>
+
+    <div class="mt-4 pt-2">
+        <button id="btn-enviar" type="submit" form="form-analisar" class="botao-upload">Analisar Perfil</button>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+{# O JavaScript continua o mesmo, sem necessidade de alterações. #}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const platformRadios = document.querySelectorAll('input[name="platform"]');
+    const usernameLabel = document.getElementById('username_label');
+    const usernameInput = document.getElementById('username');
+
+    function updateUsernameField(platformValue) {
+        const platformName = platformValue === 'github' ? 'GitHub' : 'GitLab';
+        usernameLabel.textContent = `Usuário da Plataforma (${platformName})`;
+        usernameInput.placeholder = `Usuário ou link do ${platformName}`;
+    }
+
+    platformRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            updateUsernameField(this.value);
+        });
+    });
+
+    const initialPlatform = document.querySelector('input[name="platform"]:checked').value;
+    updateUsernameField(initialPlatform);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Evolução de {{ candidate_name }}{% endblock %}
+
+{% block content %}
+<main class="container-fluid mt-4">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Evolução de Análises: {{ candidate_name }}</h1>
+        <a href="{{ url_for('historico') }}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar para o Histórico</a>
+    </div>
+
+    <div class="card card-custom mb-4">
+        <div class="card-header">
+            <h5 class="card-title mb-0">Gráfico de Evolução das Notas</h5>
+        </div>
+        <div class="card-body">
+            <canvas id="evolutionChart" width="400" height="150"></canvas>
+        </div>
+    </div>
+
+    <div class="card card-custom">
+        <div class="card-header">
+            <h5 class="card-title mb-0">Todas as Análises</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-dark table-hover">
+                    <thead>
+                        <tr>
+                            <th>Data da Análise</th>
+                            <th>Nota de Qualidade</th>
+                            <th>Repositórios Analisados</th>
+                            <th>Linguagens</th>
+                            <th class="text-center">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for analysis in analyses %}
+                        <tr>
+                            <td>{{ analysis.data_analise_fmt }}</td>
+                            <td><span class="badge bg-primary fs-6">{{ analysis.nota_qualidade }}</span></td>
+                            <td>{{ analysis.repos_analisados }}</td>
+                            <td>
+                                {% for lang in analysis.linguagens|slice(5) %}
+                                <span class="badge bg-secondary">{{ lang }}</span>
+                                {% endfor %}
+                            </td>
+                            <td class="text-center">
+                                <a href="{{ url_for('resultado', analysis_id=analysis.id) }}" class="btn btn-sm btn-outline-info" title="Ver Detalhes Desta Análise">
+                                    <i class="bi bi-search"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+{% block scripts %}
+{{ super() }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('evolutionChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ chart_labels|safe }},
+            datasets: [{
+                label: 'Nota de Qualidade',
+                data: {{ chart_data|safe }},
+                borderColor: 'rgba(106, 13, 173, 1)',
+                backgroundColor: 'rgba(106, 13, 173, 0.2)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.1
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 10
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

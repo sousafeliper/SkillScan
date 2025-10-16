@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Histórico de Análises - SkillScan{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="titulos-pagina">Histórico de Análises</h2>
+
+    <div class="card card-historico p-4 mb-5">
+        <h4 class="subtitulo-resultado">Ranking das Últimas 10 Análises</h4>
+        <canvas id="analysisChart" height="100"></canvas>
+    </div>
+
+    <div class="card card-historico p-4">
+        <h4 class="subtitulo-resultado">Todas as Análises</h4>
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Data</th>
+                        <th scope="col">Nome</th>
+                        <th scope="col">URL do Perfil</th>
+                        <th scope="col" class="text-center">Nota Final</th>
+                        <th scope="col" class="text-center">Nº Repos.</th>
+                        <th scope="col" class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if analyses %}
+                        {% for analysis in analyses %}
+                        <tr>
+                            <td>{{ analysis.data_analise_fmt }}</td>
+                            <td>{{ analysis.nome }}</td>
+                            <td><a href="{{ analysis.profile_url }}" target="_blank" class="link-light">{{ analysis.profile_url }}</a></td>
+                            <td class="text-center"><span class="badge rounded-pill badge-score">{{ "%.1f"|format(analysis.nota_qualidade) }}</span></td>
+                            <td class="text-center">{{ analysis.repos_analisados }}</td>
+
+                            <td class="text-center">
+                                <form action="{{ url_for('delete_analysis', analysis_id=analysis.id) }}" method="POST" style="display: inline;">
+                                    {# CORREÇÃO AQUI: type="button" para ativar o modal de confirmação #}
+                                    <button type="button" class="btn btn-outline-danger btn-sm"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#confirmDeleteModal"
+                                            data-confirmation-message="Tem certeza que deseja excluir a análise de {{ analysis.nome|tojson }}? Esta ação é irreversível.">
+                                        <i class="bi bi-trash-fill"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4">Nenhum registro de análise encontrado.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const ctx = document.getElementById('analysisChart');
+    if (ctx) {
+        const chartLabels = {{ chart_labels|safe }};
+        const chartData = {{ chart_data|safe }};
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: chartLabels,
+                datasets: [{
+                    label: 'Nota de Qualidade',
+                    data: chartData,
+                    backgroundColor: 'rgba(98, 32, 134, 0.6)',
+                    borderColor: 'rgba(98, 32, 134, 1)',
+                    borderWidth: 1,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                scales: {
+                    y: { beginAtZero: true, max: 10, grid: { color: 'rgba(255, 255, 255, 0.1)' } },
+                    x: { grid: { color: 'rgba(255, 255, 255, 0.1)' } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+
+    // A lógica do modal de confirmação para EXCLUSÃO
+    // Este código deve estar em um script global carregado após o Bootstrap JS,
+    // ou replicado em cada página que usa o modal de confirmação.
+    // Como você já me mostrou este script, estou apenas mantendo-o aqui
+    // para referência da lógica.
+    const confirmDeleteModal = document.getElementById('confirmDeleteModal');
+    if (confirmDeleteModal) {
+        confirmDeleteModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget; // Botão que acionou o modal
+            const confirmationMessage = button.getAttribute('data-confirmation-message');
+            const formToSubmit = button.closest('form'); // Encontra o formulário pai do botão
+
+            const modalBody = confirmDeleteModal.querySelector('.modal-body p');
+            const confirmButton = confirmDeleteModal.querySelector('#confirmDeleteButton');
+
+            if (modalBody && confirmationMessage) {
+                modalBody.textContent = confirmationMessage;
+            }
+
+            if (confirmButton && formToSubmit) {
+                confirmButton.onclick = function() {
+                    formToSubmit.submit(); // Envia o formulário quando o botão de confirmação é clicado
+                };
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

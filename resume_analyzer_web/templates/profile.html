@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Seu Perfil - SkillScan{% endblock %}
+
+{% block content %}
+<div class="profile-page-container"> {# Adicionado um container para escopo dos estilos se necessário #}
+  <main class="container mt-5 mb-5">
+    <div class="card p-4 card-resultado shadow-lg">
+      <h2 class="text-center mb-4 titulo-pagina">Configurações e Perfil</h2>
+
+      <div class="row">
+        <div class="col-md-4">
+          <div class="list-group home-form-dark profile-menu-list-custom" id="profile-menu-list" role="tablist">
+            <a class="list-group-item list-group-item-action list-group-item-light-custom active" id="list-account-list" data-bs-toggle="list" href="#list-account" role="tab" aria-controls="list-account">
+              <i class="fas fa-user-circle me-2"></i>Dados da Conta
+            </a>
+            <a class="list-group-item list-group-item-action list-group-item-light-custom" id="list-support-list" data-bs-toggle="list" href="#list-support" role="tab" aria-controls="list-support">
+              <i class="fas fa-life-ring me-2"></i>Suporte e Contato
+            </a>
+            <a href="{{ url_for('auth.logout') }}" class="list-group-item ...">
+                <i class="fas fa-sign-out-alt me-2"></i>Sair
+            </a>
+          </div>
+        </div>
+
+        <div class="col-md-8">
+          <div class="tab-content home-form-dark p-3 rounded profile-tab-content-custom" id="nav-tabContentProfile">
+
+            <div class="tab-pane fade show active" id="list-account" role="tabpanel" aria-labelledby="list-account-list">
+              <h5 class="subtitulo-resultado mb-3">Dados da Conta</h5>
+              <div class="mb-3">
+                <label class="form-label textinho">Nome:</label>
+                <p class="text-light fs-5">{{ user_data.name }}</p>
+              </div>
+              <div class="mb-3">
+                <label class="form-label textinho">Email:</label>
+                <p class="text-light fs-5">{{ user_data.email }}</p>
+              </div>
+              <button class="btn btn-outline-light mt-2 btn-sm">Editar Perfil</button>
+              <button class="btn btn-outline-light mt-2 ms-2 btn-sm">Alterar Senha</button>
+              <hr class="divider my-4">
+              <p class="textinho_claro opacity-75">Gerencie suas informações pessoais e de login.</p>
+            </div>
+
+
+
+            <div class="tab-pane fade" id="list-support" role="tabpanel" aria-labelledby="list-support-list">
+              <h5 class="subtitulo-resultado mb-3">Suporte e Contato</h5>
+              <p class="text-light mb-3">Precisa de ajuda ou tem alguma dúvida? Entre em contato conosco!</p>
+
+              <div class="mb-3">
+                  <strong class="textinho_claro">SkillScan - Felipe Rodrigues:</strong>
+                  <ul class="list-unstyled ms-3 mt-1">
+                      <li class="text-light"><i class="fas fa-envelope me-2 textinho_claro"></i>Instagram: felipe.rs01<br>
+                  GitHub: sousafeliper</li>
+                      <li class="text-light"><i class="fas fa-phone me-2 textinho_claro"></i>(62) 99435-7465</li>
+                  </ul>
+              </div>
+              <div class="mb-3">
+                  <strong class="textinho_claro">SkillScan - Giovana Faleiro:</strong>
+                  <ul class="list-unstyled ms-3 mt-1">
+                      <li class="text-light"><i class="fas fa-envelope me-2 textinho_claro"></i>Instagram: giovanasfaleiro<br>
+                GitHub: giovanasfaleiro</li>
+                      <li class="text-light"><i class="fas fa-phone me-2 textinho_claro"></i> (62) 99299-0861</li>
+                  </ul>
+              </div>
+              <button class="btn btn-outline-light mt-2 btn-sm">FAQ / Central de Ajuda</button>
+              <hr class="divider my-4">
+              <p class="textinho_claro opacity-75">Estamos aqui para ajudar a otimizar sua experiência.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var hash = window.location.hash;
+    if (hash) {
+        var triggerEl = document.querySelector('#profile-menu-list a[href="' + hash + '"]');
+        if (triggerEl) {
+            var tab = new bootstrap.Tab(triggerEl);
+            tab.show();
+        }
+    }
+    var tabLinks = document.querySelectorAll('#profile-menu-list a[data-bs-toggle="list"]');
+    tabLinks.forEach(function(link) {
+        link.addEventListener('shown.bs.tab', function (event) {
+            if (history.pushState) {
+                history.pushState(null, null, event.target.hash);
+            } else {
+                window.location.hash = event.target.hash;
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

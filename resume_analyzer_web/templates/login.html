@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - SkillScan{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card p-4 card-resultado shadow-lg">
+                <h2 class="text-center mb-4 titulos-pagina">Acessar sua Conta</h2>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ 'danger' if category == 'error' else category }} text-center" role="alert">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST" action="{{ url_for('auth.login') }}" class="home-form-dark">
+                    <div class="mb-3">
+                        <label for="email" class="form-label textinho">Email</label>
+                        <input type="email" class="form-control form-control-lg" id="email" name="email" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="password" class="form-label textinho">Senha</label>
+                        <input type="password" class="form-control form-control-lg" id="password" name="password" required>
+                    </div>
+                    <div class="d-grid gap-2 mt-4">
+<button type="submit" id="login-button" class="btn btn-lg">Entrar</button>                    </div>
+                </form>
+
+                <div class="text-center mt-4">
+                    <p class="textinho_claro">Não tem uma conta?
+                        <a href="{{ url_for('auth.cadastro') }}" class="link-purple">Crie uma agora</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Resultado da Análise - SkillScan{% endblock %}
+
+{% block content %}
+<main class="container mt-5">
+  <div class="card p-4 card-resultado shadow-lg">
+    <h2 class="text-center mb-4 titulo-pagina">Resultado da Análise do Perfil</h2>
+
+    {% if analysis_data %}
+      <div class="mb-3">
+        <h5 class="subtitulo-resultado">Candidato:</h5>
+        <p class="text-light fs-5">{{ analysis_data.candidate_name }}</p>
+      </div>
+
+      <div class="mb-4">
+        <h5 class="subtitulo-resultado">Perfil {{ analysis_data.platform }} Analisado:</h5>
+        <p><a href="{{ analysis_data.profile_url }}" target="_blank" class="link-light fs-5">{{ analysis_data.profile_url }}</a></p>
+        <hr class="divider">
+      </div>
+      <div class="mb-4 text-center">
+          <h5 class="subtitulo-resultado">Nota Final do Perfil (0-10):</h5>
+          <p class="text-light display-3 fw-bold">{{ "%.1f" | format(analysis_data.profile_score) }}</p>
+      </div>
+
+      <div class="mb-4">
+          <h5 class="subtitulo-resultado">Comentário Geral da IA sobre o Perfil:</h5>
+          <div class="text-light p-3 rounded-2 mt-2" style="background-color: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1);">
+              <pre style="white-space: pre-wrap; font-family: inherit; font-size: 1.1rem;">{{ analysis_data.overall_profile_comment }}</pre>
+          </div>
+          <hr class="divider">
+      </div>
+
+      {% if analysis_data.all_languages_found %}
+      <div class="mb-4">
+        <h5 class="subtitulo-resultado">Linguagens Identificadas:</h5>
+          <p class="text-light">
+            {% for lang in analysis_data.all_languages_found %}
+              <span class="badge bg-secondary me-1 fs-6">{{ lang }}</span>
+            {% else %}
+              Nenhuma linguagem identificada.
+            {% endfor %}
+          </p>
+        <hr class="divider">
+      </div>
+      {% endif %}
+
+      {% if analysis_data.evaluated_repositories %}
+        <h4 class="text-center my-4 titulo-pagina">Análise Detalhada dos Repositórios</h4>
+        {% for repo in analysis_data.evaluated_repositories %}
+          <details class="mb-3">
+            <summary class="card-header bg-dark text-light p-3 d-flex justify-content-between align-items-center summary-custom">
+              <h5 class="mb-0 nome-empresa">{{ repo.repo_name }}</h5>
+              <span class="badge rounded-pill badge-score">Score Individual: {{ "%.2f" | format(repo.score) }}</span>
+            </summary>
+            <div class="card card-empresa p-3 shadow-sm text-light" style="border-top: none; border-top-left-radius: 0; border-top-right-radius: 0; background-color: #2c3034;">
+                <p class="mb-1"><strong>URL:</strong> <a href="{{ repo.repo_url }}" target="_blank" class="link-light">{{ repo.repo_url }}</a></p>
+                <div class="mt-2">
+                    <strong>Notas da Análise (IA):</strong>
+                    <pre class="text-light bg-dark p-2 rounded-2 mt-1" style="white-space: pre-wrap; font-size: 0.9rem;">{{ repo.gemini_evaluation_notes }}</pre>
+                </div>
+            </div>
+          </details>
+        {% endfor %}
+      {% endif %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Análise de: {{ analysis_data.candidate_name }}</h2>
+
+    <a href="{{ url_for('download_pdf', analysis_id=analysis_id) }}" class="btn btn-primary">
+        <i class="fas fa-download me-2"></i> Baixar Análise (PDF)
+    </a>
+</div>
+      <div class="text-center mt-5">
+        <a href="{{ url_for('primeira_analise') }}" class="btn btn-lg">Fazer Nova Análise</a>
+      </div>
+
+    {% else %}
+      <div class="alert alert-danger text-center" role="alert">
+        Ocorreu um erro ou nenhuma análise pôde ser processada.
+      </div>
+    {% endif %}
+
+  </div>
+</main>
+
+{% endblock %}
