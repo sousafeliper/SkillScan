@@ -1,4 +1,4 @@
-# 🔍 SkillScan | Inteligência Artificial na Análise de Talentos
+# SkillScan | Inteligência Artificial na Análise de Talentos
 
 O **SkillScan** é uma plataforma avançada de análise de perfis técnicos, desenvolvida como o **trabalho final da disciplina de Introdução à Programação** no Bacharelado em Inteligência Artificial da UFG.
 
@@ -6,13 +6,13 @@ O projeto foi concebido para transformar a forma como recrutadores e gestores de
 
 ---
 
-## 🎯 Proposta do Projeto
+## Proposta do Projeto
 
 Diferente de uma análise de currículo tradicional, o SkillScan foca na evidência técnica. A ferramenta permite que empresas, recrutadores ou os próprios desenvolvedores (para autoavaliação) obtenham um relatório detalhado sobre competências, consistência de commits, complexidade de projetos e evolução técnica ao longo do tempo.
 
 ---
 
-## ✨ Funcionalidades Principais
+## Funcionalidades Principais
 
 * **Análise Multi-Plataforma:** Integração profunda com as APIs do GitHub e GitLab para coleta de dados de repositórios, linguagens e atividades.
 * **Inteligência Artificial (Gemini):** Utiliza o modelo Gemini para processar currículos em PDF e cruzar informações com o código real, gerando feedbacks qualitativos e notas de desempenho.
@@ -23,7 +23,7 @@ Diferente de uma análise de currículo tradicional, o SkillScan foca na evidên
 
 ---
 
-## 🛠️ Stack Tecnológica
+## Stack Tecnológica
 
 * **Linguagem:** Python 3.13+
 * **Framework Web:** Flask
@@ -34,7 +34,7 @@ Diferente de uma análise de currículo tradicional, o SkillScan foca na evidên
 
 ---
 
-## ⚙️ Como Executar o SkillScan
+## Como Executar o SkillScan
 
 ### 1. Preparação do Ambiente
 
@@ -75,7 +75,7 @@ Aceda em: `http://127.0.0.1:5000`
 
 ---
 
-## 📂 Estrutura do Sistema
+## Estrutura do Sistema
 
 * `/core`: Motores de análise (Gemini, coletores de dados e extratores de PDF).
 * `/db`: Utilitários de conexão e persistência com Supabase.
@@ -84,7 +84,7 @@ Aceda em: `http://127.0.0.1:5000`
 
 ---
 
-## 👤 Autor
+## Autor
 
 **Felipe Rodrigues de Sousa**
 
